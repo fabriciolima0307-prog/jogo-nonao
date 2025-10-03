@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Show do <s>Milhão</s> Nonão — O Mistério do Cinco Estrelas</title>
+<style>
+  :root{
+    /* Paleta base (laranja, preto, branco) */
+    --bg:#0b0b0b;         /* fundo normal */
+    --panel:#141414;
+    --accent:#ff7a00;     /* laranja vivo */
+    --accent-2:#ffa552;   /* laranja claro */
+    --text:#f9f9f9;
+    --muted:#cfcfcf;
+
+    --chip:#1b1b1b;
+
+    /* Temas especiais */
+    --coringa-bg:#1a0030;           /* roxo escuro */
+    --coringa-top:#230040;          /* variações suaves */
+    --coringa-wrap:#200038;
+    --coringa-border:#2a0a4a;
+    --coringa-accent:#b57bff;
+
+    /* DESAFIO – cor mais suave (em vez de vermelho) */
+    --desafio-bg:#10241f;           /* verde escuro suave */
+    --desafio-top:#123029;
+    --desafio-wrap:#0f2a24;
+    --desafio-border:#184038;
+    --desafio-accent:#5be0c8;
+  }
+  *{box-sizing:border-box}
+  html,body{
+    height:100%; margin:0;
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background:var(--bg); color:var(--text);
+    /* Transições suaves de tema */
+    transition: background-color .9s ease, color .9s ease, filter .9s ease;
+  }
+
+  /* TOP BAR */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:10px 14px;
+    background:linear-gradient(180deg,#0f0f0f,#0b0b0b);
+    border-bottom:1px solid #1f1f1f;
+    transition: background .9s ease, border-color .9s ease;
+  }
+  .brand{display:flex; align-items:center; gap:12px}
+  .brand img{height:72px; width:auto; border-radius:10px; object-fit:cover; border:1px solid #222}
+  .brand .title{font-weight:900; font-size:20px}
+  .brand .title .strike{text-decoration:line-through; opacity:.7}
+  .brand .title .nonao{color:var(--accent); transition: color .6s ease;}
+  .brand .sub{font-size:12px; color:var(--muted)}
+
+  .controls{display:flex; gap:8px; flex-wrap:wrap}
+  .btn{padding:10px 12px; border-radius:10px; border:1px solid #2a2a2a; background:#121212; color:var(--text); cursor:pointer; font-weight:700}
+  .btn.primary{background:linear-gradient(180deg,var(--accent),var(--accent-2)); color:#1b1b1b; border:none}
+  .btn.ghost{background:#0f0f0f}
+
+  /* TEAMS CHIPS */
+  .teams{
+    display:flex; gap:8px; overflow:auto; padding:8px 14px;
+    background:#0f0f0f; border-bottom:1px solid #1f1f1f;
+    transition: background-color .9s ease, border-color .9s ease;
+  }
+  .chip{min-width:120px; display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; background:var(--chip); border:1px solid #242424}
+  .chip .emoji{font-size:18px}
+  .chip .name{font-weight:800; font-size:14px}
+  .chip .pts{margin-left:auto; font-weight:900; color:var(--accent)}
+
+  /* MAIN: pergunta centralizada */
+  .main{max-width:1100px; margin:18px auto; padding:0 14px}
+  .qwrap{
+    max-width:820px; margin:0 auto;
+    background:linear-gradient(180deg,#121212,#0f0f0f);
+    border:1px solid #1f1f1f; border-radius:16px; padding:16px;
+    box-shadow:0 12px 40px rgba(0,0,0,.5);
+    transition: background .9s ease, border-color .9s ease, box-shadow .9s ease;
+  }
+  .qmeta{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .qmeta .category{font-size:12px; padding:6px 10px; border-radius:999px; background:#171717; border:1px solid #252525; font-weight:800}
+  .qmeta .points{font-size:12px; color:var(--muted)}
+
+  .qtext{font-size:22px; line-height:1.25; margin:12px 0 8px}
+
+  .toolbar{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0 10px}
+  .toolbar select{background:#0f0f0f; color:var(--text); border:1px solid #2a2a2a; padding:8px 10px; border-radius:10px}
+
+  .options{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px}
+  .opt{padding:12px; border-radius:12px; border:1px solid #2a2a2a; background:linear-gradient(180deg,#191919,#121212); color:var(--text); cursor:pointer; font-weight:800; text-align:left}
+  .opt:hover{transform:translateY(-2px)}
+  .opt.correct{border-color:#2ecc71; box-shadow:0 0 0 2px rgba(46,204,113,.25) inset}
+  .opt.wrong{border-color:#ff3b3b; box-shadow:0 0 0 2px rgba(255,59,59,.2) inset}
+  .opt:disabled{opacity:.8; cursor:default}
+
+  .bottom{display:flex; align-items:center; gap:12px; margin-top:12px}
+  .timer{min-width:88px; text-align:center; font-weight:900; padding:8px 10px; border-radius:10px; background:#131313; border:1px solid #222}
+  .progress{flex:1; height:10px; border-radius:10px; background:#1b1b1b; overflow:hidden; border:1px solid #242424}
+  .bar{height:100%; width:100%; background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+
+  .explain{margin-top:8px; color:var(--muted); font-size:14px; min-height:28px}
+
+  /* MODAL de equipes */
+  .modal{position:fixed; inset:0; background:rgba(0,0,0,.65); display:flex; align-items:center; justify-content:center; padding:20px}
+  .modal .box{width:min(780px,96vw); background:#111; border:1px solid #262626; border-radius:16px; padding:16px}
+  .grid{display:grid; grid-template-columns: 110px 1fr; gap:10px; align-items:center}
+  .emoji-pick{width:100%; padding:10px; border-radius:10px; border:1px solid #2a2a2a; background:#0f0f0f; color:var(--text)}
+  .text-input{width:100%; padding:10px; border-radius:10px; border:1px solid #2a2a2a; background:#0f0f0f; color:var(--text)}
+  .row{display:contents}
+
+  /* temas de página inteiros */
+  body.theme-coringa{ background:var(--coringa-bg); }
+  body.theme-coringa .brand .nonao{ color:var(--coringa-accent); }
+  body.theme-coringa .topbar{ background:linear-gradient(180deg,var(--coringa-top),#110024); border-color:#2a0a4a; }
+  body.theme-coringa .teams{ background:#16002c; border-color:#2a0a4a; }
+  body.theme-coringa .qwrap{ background:linear-gradient(180deg,var(--coringa-wrap),#150024); border-color:var(--coringa-border); box-shadow:0 16px 60px rgba(181,123,255,.18); }
+
+  body.theme-desafio{ background:var(--desafio-bg); }
+  body.theme-desafio .brand .nonao{ color:var(--desafio-accent); }
+  body.theme-desafio .topbar{ background:linear-gradient(180deg,var(--desafio-top),#0c1d18); border-color:var(--desafio-border); }
+  body.theme-desafio .teams{ background:#0e211b; border-color:var(--desafio-border); }
+  body.theme-desafio .qwrap{ background:linear-gradient(180deg,var(--desafio-wrap),#0c1d18); border-color:var(--desafio-border); box-shadow:0 16px 60px rgba(91,224,200,.15); }
+
+  @media (max-width:900px){
+    .options{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="nonao.jpg" alt="Logo da turma" onerror="this.src='https://scontent.cdninstagram.com/v/t51.2885-19/461580576_1221666445781929_8533553765405380573_n.jpg';">
+      <div>
+        <div class="title">Show do <span class="strike">Milhão</span> <span class="nonao">Nonão</span></div>
+        <div class="sub">O Mistério do Cinco Estrelas — dinâmica de leitura (9º ano)</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn primary" id="startBtn">▶️ Iniciar jogo</button>
+      <button class="btn" id="nextBtn">Próxima</button>
+      <button class="btn" id="passBtn">Passar p/ próxima equipe</button>
+      <button class="btn" id="editTeamsBtn">⚙️ Equipes</button>
+      <button class="btn" id="exportBtn">⤓ Exportar placar</button>
+    </div>
+  </header>
+
+  <div class="teams" id="teamsBar"></div>
+
+  <main class="main">
+    <section class="qwrap">
+      <div class="qmeta">
+        <div>
+          <span class="category" id="qCat">Categoria —</span>
+          <span class="category" id="turnInfo" style="margin-left:8px">Vez da equipe —</span>
+        </div>
+        <div class="points" id="qPts">+0 pts</div>
+      </div>
+
+      <div class="qtext" id="qText">Abra o painel de equipes (⚙️) para cadastrar até 6 times com emojis. Depois, clique em Iniciar.</div>
+
+      <div class="toolbar">
+        <label for="teamSelect">Equipe para responder:</label>
+        <select id="teamSelect"></select>
+        <button class="btn" id="setTeamBtn">Definir equipe atual</button>
+      </div>
+
+      <div class="options" id="options"></div>
+
+      <div class="explain" id="explain"></div>
+
+      <div class="bottom">
+        <div class="timer" id="timer">02:00</div>
+        <div class="progress"><div class="bar" id="bar" style="width:100%"></div></div>
+        <div class="points" id="progressInfo">Pergunta 0/0</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Equipes -->
+  <div class="modal" id="teamsModal" style="display:none">
+    <div class="box">
+      <h2 style="margin:0 0 8px">Cadastrar/editar equipes</h2>
+      <p style="margin:0 0 12px; color:var(--muted)">Até 6 equipes. Escolha um emoji e um nome curto. Pontuações não são perdidas ao editar nomes/emojis.</p>
+      <div class="grid" id="teamsGrid"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px">
+        <button class="btn" id="closeTeams">Cancelar</button>
+        <button class="btn primary" id="saveTeams">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/***********************
+ * ESTADO DO JOGO
+ ***********************/
+const state = {
+  teams: [],    // {id, name, emoji, pts, correct, wrong}
+  currentTeamIdx: 0,
+  qIndex: -1,
+  order: [],
+  timeTotal: 120,
+  timeLeft: 120,
+  timer: null,
+  playing: false,
+  specialsUnlockedAfter: 0, // 2 rodadas = 2 * nº de equipes
+};
+
+/***********************
+ * PERGUNTAS
+ * 28 narrativas (interm/difíceis) + 4 coringas + 5 desafios dinâmicos
+ * Alternativas com tamanhos próximos (≈ 55–80 caracteres).
+ 
+ ***********************/
+ 
+const QUESTIONS = {
+
+  narrativa: [
+    {
+      q:"O foco em 3ª pessoa, centrado em Léo, permite ocultar o quê e reforçar qual efeito sobre o 222?",
+      opts:[
+        "Pensamentos de todos os personagens, reduzindo tensão e antecipando tudo",
+        "Contradições do protagonista, quebrando verossimilhança de modo constante",
+	"Planos dos adultos influentes, gerando suspense controlado e dúvida ativa",
+        "Nada relevante; o foco apenas acompanha ações sem afetar o mistério"
+      ], a:2, pts:180
+    },
+    {
+      q:"Por que o quarto 222 funciona como limiar entre aparência e verdade? Qual detalhe dispara a suspeita?",
+      opts:[
+        "Janela trincada que chia, sugerindo invasão pela madrugada anterior",
+        "Relógio parado que indica falha elétrica e tumulto no corredor lateral",
+        "Dois pés sob a cama, criando choque imediato e quebra do protocolo",
+        "Telefone fora do gancho, sinal de descuido comum em hóspedes"
+      ], a:2, pts:180
+    },
+    {
+      q:"Lavanderia e saletas formam corredor logístico do crime. Qual hipótese Léo elabora para mover o corpo?",
+      opts:[
+        "Saco de lixo comum, arrastado por um funcionário no elevador social",
+        "Mala de viagem média, levada sem checagem pela portaria principal",
+        "Porteiro cúmplice, usando a garagem e a entrada exclusiva de hóspedes",
+        "Carrinho de roupa suja, cruzando áreas de serviço sem chamar atenção"
+      ], a:3, pts:180
+    },
+    {
+      q:"Após ver o cadáver, Léo é golpeado. Em função narrativa, esse evento o coloca em qual posição frente aos adultos?",
+      opts:[
+        "Credibilidade total, tornando-o porta-voz oficial do hotel",
+        "Vitimização ambígua, útil para deslegitimá-lo e inverter suspeitas",
+        "Promoção informal a investigador, com apoio imediato da gerência",
+        "Ruptura com Guima, isolando-o sem chance de retorno à equipe"
+      ], a:2, pts:180
+    },
+    {
+      q:"Qual objeto achado com Léo funciona como 'prova reversa', alterando sua relação com Percival?",
+      opts:[
+        "Relógio caro com gravação, herdado de um antigo cliente fiel",
+        "Câmera discreta, contendo fotos vagas do corredor secundário",
+        "Moeda estrangeira rara, recebida junto com as gorjetas recentes",
+          "Isqueiro de metal nobre, associado a hóspedes de alto poder"
+      ], a:3, pts:170
+    },
+    {
+      q:"Por que o Barão (Seu Oto) produz dilema moral entre testemunhas e funcionários do Park Hotel?",
+      opts:[
+        "Figura frágil e doente, gerando pena e afastando qualquer suspeita",
+        "Hóspede antigo, desconhecido e sem relações com a administração",
+        "Benfeitor influente, capaz de intimidar e cobrir rastros com prestígio",
+        "Policial aposentado, sempre disposto a colaborar com investigações"
+      ], a:2, pts:170
+    },
+    {
+      q:"Qual contraste urbano o romance explora entre o Park Hotel e o bairro dos Fantini (Bixiga/Bela Vista)?",
+      opts:[
+        "Turismo sazonal versus praia urbana que molda o lazer das famílias",
+        "Campo produtivo versus cidade industrial com trânsito permanente",
+        "Riqueza protegida versus sociabilidade popular que ancora o protagonista",
+        "Tecnologia digital versus tradição oral sem apoio comunitário"
+      ], a:2, pts:170
+    },
+    {
+      q:"Que atitude de Ângela, diante do relato de Léo, evidencia prudência ética na investigação?",
+      opts:[
+        "Ridiculariza o medo dele, cobrando confissão imediata em público",
+        "Aconselha reunir indícios e preservar segurança antes de falar alto",
+        "Indica planos eficientes, encerrando qualquer chance de apuração",
+        "Convoca gritos no saguão, gerando tumulto para pressionar a chefia"
+      ], a:1, pts:170
+    },
+    {
+      q:"Na ida ao IML, o que Léo pretende confirmar e qual risco social-jurídico essa busca acarreta?",
+      opts:[
+        "Assinatura de um laudo administrativo, risco apenas burocrático",
+        "Identidade do 'homem de cara de índio', aumentando suspeitas sobre ele",
+        "Encontro com uma testemunha famosa, risco de exposição midiática",
+        "Vaga de emprego temporário, sem qualquer implicação legal séria"
+      ], a:1, pts:190
+    },
+    {
+      q:"Por que a demissão determinada por Percival é plausível na lógica social do hotel, embora injusta?",
+      opts:[
+        "Crise financeira total do hotel, exigindo cortes em todos os postos",
+        "Exigência formal da polícia, determinando suspensão automática",
+        "Incapacidade técnica de Léo, com histórico longo de advertências",
+        "Preconceito contra o jovem pobre e peso simbólico do isqueiro achado",
+      ], a:3, pts:180
+    },
+    {
+      q:"Qual elemento externo sugere ligação entre o homem do hotel e o corpo localizado no rio?",
+      opts:[
+        "Notícia descrevendo ferimento no coração compatível com o relato",
+        "Vídeo nítido de segurança, mostrando o autor no corredor lateral",
+        "Coluna social do bairro, citando um encontro sem conexão direta",
+        "Carta anônima com linguagem vaga, sem dados ou marcas verificáveis"
+      ], a:0, pts:170
+    },
+    {
+      q:"Que papel Guima exerce entre a necessidade de sustento e o imperativo moral proposto por Léo?",
+      opts:[
+        "Prioriza o emprego e pede cautela, equilibrando risco e consciência",
+        "Mostra indiferença absoluta, recusando ouvir qualquer argumento",
+        "Atua como informante oficial da polícia, registrando tudo por escrito",
+        "Manipula Léo para abandonar o hotel, evitando contato com clientes"
+      ], a:0, pts:180
+    },
+    {
+      q:"Como a casa dos Fantini atua como contraponto simbólico ao Park Hotel dentro da narrativa?",
+      opts:[
+        "Marca ostentação e segredo, estimulando competição entre irmãos",
+        "Indica neutralidade afetiva, um espaço sem vínculos de confiança",
+        "Representa calor, apoio e pertencimento, ancorando escolhas do Léo",
+        "Sinaliza vigilância hostil, minando o senso de proteção familiar"
+      ], a:2, pts:170
+    },
+    {
+      q:"Por que a retirada do corpo enfraquece a credibilidade de Léo perante adultos com poder?",
+      opts:[
+        "Prova delírio do protagonista, encerrando o caso de forma imediata",
+        "Gera pânico midiático, obrigando o fechamento total do edifício",
+        "Abre dúvida factual explorável, facilitando a versão oficial do hotel",
+        "Determina a prisão sumária de Léo, sem defesa ou testemunho"
+      ], a:2, pts:180
+    },
+    {
+      q:"O Park Hotel funciona apenas como cenário luxuoso ou revela relações de poder específicas?",
+      opts:[
+        "Serve só de pano de fundo, sem função estrutural no enredo",
+        "Opera como espaço de justiça comunitária, isento de pressões",
+        "Revela mecanismo que invisibiliza conflito e protege reputações",
+        "Age como escola de cidadania, sem hierarquias evidentes"
+      ], a:2, pts:190
+    },
+    {
+      q:"Qual a função de gorjetas e etiqueta para o caso policial no Park Hotel?",
+      opts:[
+        "Definem horários da boate, alterando o lazer de hóspedes frequentes",
+        "Melhoram a comida do restaurante, qualificando avaliações online",
+        "Escolhem as músicas do saguão, distraindo visitantes casuais",
+        "Regulam silêncios e favores, afetando fluxo de informações sensíveis",
+      ], a:3, pts:180
+    },
+    {
+      q:"Por que evitar expor de imediato os motivos do Barão reforça o desenho do mistério?",
+      opts:[
+        "Sustenta o tema da aparência que protege poderosos no circuito",
+        "Humaniza o antagonista de forma plena logo no primeiro capítulo",
+        "Acelera o desfecho, reduzindo as digressões investigativas",
+        "Cria humor constante, quebrando a tensão nas cenas-chave"
+      ], a:0, pts:180
+    },
+    {
+      q:"A visita de Léo ao IML funciona como ponto de não retorno. Qual efeito de risco cumulativo surge?",
+      opts:[
+        "Amplia exposição a retaliações e isola o jovem institucionalmente",
+        "Reduz riscos e encerra a trama com um parecer técnico seguro",
+        "Garante apoio jurídico imediato, blindando qualquer acusação",
+        "Gera recompensa financeira direta, premiando a coragem dele"
+      ], a:0, pts:190
+    },
+    {
+      q:"Para que servem objetos portáteis (como o isqueiro) na construção de suspeita verossímil?",
+      opts:[
+        "Não têm função; são ruídos que atrapalham entendimento",
+        "Ancoram a culpa aparente em quem tem pouca defesa social",
+        "Confundem deliberadamente sem conexão com o enredo",
+        "Atuam só como figurino, sem carga narrativa concreta"
+      ], a:1, pts:170
+    },
+    {
+      q:"A figura do 'homem de cara de índio' expõe qual aspecto da vida urbana no romance?",
+      opts:[
+        "Garantia universal de identidade e nome nas instâncias oficiais",
+        "Despersonalização de anônimos em sistemas que protegem lucros",
+        "Registro perfeito do hotel, sem falhas em cadastros e turnos",
+        "Cobertura da imprensa com nomes corretos em todos os casos"
+      ], a:1, pts:200
+    },
+    {
+      q:"Desacreditado por adultos, quais estratégias racionais Léo adota para sustentar sua versão?",
+      opts:[
+        "Agredir em público, espalhando rumores sem qualquer lastro",
+        "Fugir definitivamente, evitando contato com qualquer colega",
+        "Coletar indícios, observar rotinas e buscar testemunhos discretos",
+        "Silenciar por completo, aguardando que o caso esfrie sozinho"
+      ], a:2, pts:180
+    },
+    {
+      q:"Se o hotel age como membrana, que informações atravessam e quais ficam retidas para Léo?",
+      opts:[
+        "Tudo atravessa livre; o hotel não contém dados relevantes no fluxo",
+        "Fofocas cruzam fácil; evidências materiais são absorvidas pela máquina",
+        "Só a polícia atravessa; funcionários não trocam nenhum sinal útil",
+        "Nada atravessa nunca; o espaço impede qualquer circulação real"
+      ], a:1, pts:180
+    },
+    {
+      q:"A juventude de Léo é ao mesmo tempo vantagem e desvantagem na investigação?",
+      opts:[
+        "Traz apenas desvantagens, bloqueando todo acesso delicado",
+        "Gera só vantagens, liberando entradas e provas com rapidez",
+        "Há Mobilidade e anonimato ajudam, mas há o descrédito institucional",
+        "Não interfere; idade não afeta dinâmica das suspeitas"
+      ], a:2, pts:180
+    },
+    {
+      q:"Trabalho precário e ética do testemunho: o que a posição de Guima explicita no enredo?",
+      opts:[
+        "Trabalho dá autonomia total e neutraliza qualquer pressão",
+        "Dependência econômica regula o que dizer, quando e para quem",
+        "Não há relação; emprego não molda riscos de testemunhar",
+        "Contrato proíbe dilemas; tudo vira regra clara e simples"
+      ], a:1, pts:180
+    },
+    {
+      q:"Em relação a Léo, Percival age sob qual registro funcional ao longo do conflito?",
+      opts:[
+        "Mentor solidário, acompanhando-o nas buscas por pistas",
+        "Amigo de infância, disposto a intervir para protegê-lo",
+        "Burocrata que guarda prestígio do hotel antes da verdade",
+        "Inspetor neutro, avaliando tudo sem vieses hierárquicos"
+      ], a:2, pts:170
+    },
+    {
+      q:"Ao voltar e não encontrar o corpo, que inferência razoável Léo precisa montar para seguir?",
+      opts:[
+        "Foi um sonho confuso; é melhor desistir e voltar para casa",
+        "Tudo terminou ali; não há mais motivo para buscar vestígios",
+        "O hotel é inocente; o ocorrido se explica como mal-entendido",
+        "Há conluio e logística de remoção; é preciso variar a tática de prova"
+      ], a:0, pts:180
+    },
+    {
+      q:"Pequenos deslocamentos (corredores, elevadores de serviço, portas) cumprem que função no mistério?",
+      opts:[
+        "Criam rotas clandestinas e tempos mortos que ocultam ações-chave",
+        "Servem de ornamento; não interferem nas soluções do caso",
+        "Funcionam só como humor, aliviando a tensão do capítulo",
+        "Nada significativo; apenas repetem padrões de circulação"
+      ], a:0, pts:180
+    },
+    {
+      q:"Por que acusar o Barão diretamente no início seria tática narrativa problemática para Léo?",
+      opts:[
+        "Geraria retaliação precoce e fecharia canais de informação úteis",
+        "Já existe prova cabal; a acusação antecipada seria redundante",
+        "A polícia pediu essa abordagem; negar seria insubordinação",
+        "Os amigos exigiram isso; recuar cortaria laços da turma"
+      ], a:0, pts:180
+    }
+  ],
+  coringa: [
+    {
+      q:"CORINGA — Que par de indícios convenceria Percival sobre o 222, e por quê?",
+      opts:[
+        "Pés sob a cama e carrinho de roupa, mostrando lógica de ocultação",
+        "Pedido emotivo e gritos no saguão, pressionando a clientela presente",
+        "Postagem em rede social e boato, ampliando alcance sem base sólida",
+        "Acusação direta ao Barão, sem checagem de horários ou testemunhas"
+      ], a:0, pts:320
+    },
+    {
+      q:"CORINGA — Se Guima falasse tudo no início, qual efeito provável no andamento da apuração?",
+      opts:[
+        "Resolve de imediato, encerrando a história no mesmo capítulo",
+        "Piora comida do hotel, gerando reclamações sobre o serviço",
+        "Reduz risco de Léo ao acionar instâncias externas mais cedo",
+        "Provavelmente, Guima também seria desacreditado e demitido"
+      ], a:3, pts:320
+    },
+    {
+      q:"CORINGA — Se a história fosse narrada por Guima: o que ganharíamos e o que perderíamos em termos de acesso da narrativa?",
+      opts:[
+        "Ganhamos humor constante; perdemos toda tensão e qualquer suspense",
+        "Ganhamos as mesmas coisas; ponto de vista não altera informação",
+        "Ganhamos bastidores da rotina; perdemos a inquietação juvenil de Léo",
+        "Perdemos pistas e ritmo; a trama viraria comédia sem investigação"
+      ], a:2, pts:320
+    },
+    {
+      q:"CORINGA — Que política institucional seria possível e reduziria silenciamentos como o caso de Léo?",
+      opts:[
+        "Mais gorjetas dos hóspedes e carteirinhas para funcionários antigos",
+        "Canal anônimo com proteção trabalhista e auditoria externa regular",
+        "Investigações em todos os quartos de hóspedes diariamente sem aviso",
+        "Apenas paciência, pois conflitos se resolvem com paciência e tempo"
+      ], a:1, pts:320
+    }
+  ],
+  desafio: [
+    {
+      q:"DESAFIO — Um aluno deve representar, em mímica, uma cena importante do livro ou outra referência à história (ex.: Um personagem em específico, Léo encontrando o corpo, Guima preocupado, Ângela aconselhando). Ele dirá a cena para o professor e a sua equipe deverá acertar o que está sendo representado",
+      opts:["Cumprido","—","—","—"], a:0, pts:400
+    },
+    {
+      q:"DESAFIO — Um integrante coloca na testa (com um papel) o nome de um personagem (Léo, Guima, Barão, Ângela, Gino, Alfredo) ou qualquer outra referência ao livro. Os colegas dão dicas sem citar nomes diretamente até ele descobrir.",
+      opts:["Cumprido","—","—","—"], a:0, pts:400
+    },
+    {
+      q:"DESAFIO — O professor lê um trecho curto (sem dizer de onde) e a equipe deve adivinhar em que parte do livro ocorre.",
+      opts:["Cumprido","—","—","—"], a:0, pts:400
+    },
+    {
+      q:"DESAFIO — Cena Congelada: Dois integrantes da equipe encenam uma cena rápida (como se fosse uma fotografia viva). A equipe deve adivinhar qual cena do livro é.",
+      opts:["Cumprido","—","—","—"], a:0, pts:400
+    },
+    {
+      q:"DESAFIO — Pantomima do IML: chegada, reconhecimento hesitante, saída nervosa. Sem falas.",
+      opts:["Cumprido","—","—","—"], a:0, pts:400
+    },
+    {
+      q:"DESAFIO — Dois alunos da equipe encenam uma conversa improvisada entre dois personagens (ex.: Guima e Léo, Ângela e Alfredo). Devem ser criativos, mas coerentes com a trama.",
+      opts:["Cumprido","—","—","—"], a:0, pts:400
+    },
+    {
+      q:"DESAFIO — Um integrante recebe uma frase de um trecho do livro (dita pelo professor). Ele sussurra a frase para o colega ao lado, e assim por diante. O último deve repetir em voz alta: se for igual ao original, a equipe ganha pontos.",
+      opts:["Cumprido","—","—","—"], a:0, pts:400
+    }
+  ]
+};
+
+/***********************
+ * UTILIDADES
+ ***********************/
+const $ = id => document.getElementById(id);
+function pad(n){ return String(n).padStart(2,'0'); }
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+/***********************
+ * ÁUDIO — blips (WebAudio) + fundo (arquivos locais)
+ ***********************/
+const AC = new (window.AudioContext||window.webkitAudioContext)();
+
+// blips curtos
+function blip(type){
+  const osc = AC.createOscillator();
+  const gn = AC.createGain();
+  osc.connect(gn); gn.connect(AC.destination);
+  if(type==='start'){ osc.type='triangle'; osc.frequency.value=880; gn.gain.value=0.07; }
+  if(type==='ok'){ osc.type='sine'; osc.frequency.value=1200; gn.gain.value=0.07; }
+  if(type==='bad'){ osc.type='square'; osc.frequency.value=220; gn.gain.value=0.07; }
+  if(type==='end'){ osc.type='triangle'; osc.frequency.value=660; gn.gain.value=0.06; }
+  const now = AC.currentTime; gn.gain.exponentialRampToValueAtTime(0.0001, now+0.5); osc.start(); osc.stop(now+0.5);
+}
+
+// fundo por categoria (um por vez)
+let bgAudio = null;
+function stopAmbient(){
+  if(bgAudio){
+    bgAudio.pause();
+    try{ bgAudio.currentTime = 0; }catch(e){}
+    bgAudio = null;
+  }
+}
+function playAmbient(kind){
+  stopAmbient();
+  let src = "geral.mp3";
+  if(kind==='desafio'){ src = "desafio.mp3"; }
+  else if(kind==='coringa'){ src = "coringa.mp3"; }
+  bgAudio = new Audio(src);
+  bgAudio.loop = true;
+  bgAudio.volume = 0.6; // um pouco mais alto, sem ser agressivo
+  bgAudio.play().catch(()=>{ /* autoplay depende do clique no Iniciar */ });
+}
+
+/***********************
+ * DOM Refs
+ ***********************/
+const startBtn = $('startBtn');
+const nextBtn = $('nextBtn');
+const passBtn = $('passBtn');
+const editTeamsBtn = $('editTeamsBtn');
+const exportBtn = $('exportBtn');
+
+const teamsBar = $('teamsBar');
+const qCat = $('qCat');
+const qPts = $('qPts');
+const qText = $('qText');
+const optionsDiv = $('options');
+const explain = $('explain');
+const timerEl = $('timer');
+const barEl = $('bar');
+const progressInfo = $('progressInfo');
+const teamSelect = $('teamSelect');
+const setTeamBtn = $('setTeamBtn');
+const turnInfo = $('turnInfo');
+
+const teamsModal = $('teamsModal');
+const teamsGrid = $('teamsGrid');
+const closeTeams = $('closeTeams');
+const saveTeams = $('saveTeams');
+
+/***********************
+ * Equipes — modal e chips
+ ***********************/
+const EMOJIS = ['🦊','🦁','🐯','🐺','🐸','🐼','🐵','🐨','🐲','🐯','🐱','🐶','🦅','🐢','🦄','🐙','⚡️','🔥','🌪️','🌟','🚀','🎯','🏆'];
+function openTeams(){
+  teamsGrid.innerHTML = '';
+  const max = 6;
+  for(let i=0;i<max;i++){
+    const current = state.teams[i];
+    const emoji = current?.emoji || EMOJIS[i%EMOJIS.length];
+    const name = current?.name || '';
+    const row = document.createElement('div'); row.className='row';
+    const sel = document.createElement('select'); sel.className='emoji-pick'; sel.id = 'emoji-'+i;
+    EMOJIS.forEach(e=>{ const o=document.createElement('option'); o.value=e; o.textContent=e; if(e===emoji) o.selected=true; sel.appendChild(o); });
+    const inp = document.createElement('input'); inp.className='text-input'; inp.placeholder='Nome da equipe'; inp.id='name-'+i; inp.value=name;
+    const wrap1=document.createElement('div'), wrap2=document.createElement('div'); wrap1.appendChild(sel); wrap2.appendChild(inp);
+    teamsGrid.appendChild(wrap1); teamsGrid.appendChild(wrap2);
+  }
+  teamsModal.style.display='flex';
+}
+function closeTeamsModal(){ teamsModal.style.display='none'; }
+function saveTeamsModal(){
+  const newTeams = [];
+  for(let i=0;i<6;i++){
+    const name = (document.getElementById('name-'+i).value||'').trim();
+    const emoji = document.getElementById('emoji-'+i).value;
+    if(name){
+      const prev = state.teams[i];
+      newTeams.push({ id:i, name, emoji, pts: prev?prev.pts:0, correct: prev?prev.correct:0, wrong: prev?prev.wrong:0 });
+    }
+  }
+  state.teams = newTeams;
+  refreshTeamsUI();
+  closeTeamsModal();
+}
+function refreshTeamsUI(){
+  teamsBar.innerHTML='';
+  state.teams.forEach((t,idx)=>{
+    const chip = document.createElement('div'); chip.className='chip';
+    chip.innerHTML = `<span class="emoji">${t.emoji}</span><span class="name">${t.name}</span><span class="pts" id="pts-${idx}">${t.pts}</span>`;
+    teamsBar.appendChild(chip);
+  });
+  teamSelect.innerHTML='';
+  state.teams.forEach((t,idx)=>{ const o=document.createElement('option'); o.value=idx; o.textContent=`${t.emoji} ${t.name}`; teamSelect.appendChild(o); });
+  state.specialsUnlockedAfter = Math.max(0, state.teams.length*2);
+  updateTurnInfo();
+}
+function updateScores(){
+  state.teams.forEach((t,idx)=>{ const el=$('pts-'+idx); if(el) el.textContent = t.pts; });
+}
+function updateTurnInfo(){
+  if(state.teams.length===0){ turnInfo.textContent = 'Vez da equipe —'; return; }
+  const t = state.teams[state.currentTeamIdx % state.teams.length];
+  turnInfo.textContent = `Vez: ${t.emoji} ${t.name}`;
+  teamSelect.value = state.currentTeamIdx % state.teams.length;
+}
+
+/***********************
+ * ORDEM DAS PERGUNTAS
+ ***********************/
+let deck = [];
+function buildDeck(){
+  const narr = shuffle(QUESTIONS.narrativa.slice());
+  const cor = shuffle(QUESTIONS.coringa.slice());
+  const des = shuffle(QUESTIONS.desafio.slice());
+
+  // Bloqueia especiais nas 2 primeiras rodadas completas
+  const firstBlock = narr.splice(0, state.specialsUnlockedAfter);
+  const tail = shuffle([...narr, ...cor, ...des]);
+  deck = [...firstBlock, ...tail];
+}
+
+/***********************
+ * TIMER
+ ***********************/
+function resetTimer(){
+  clearInterval(state.timer);
+  state.timeLeft = state.timeTotal;
+  renderTimer();
+  state.timer = setInterval(()=>{
+    if(!state.playing) return;
+    state.timeLeft--; renderTimer();
+    if(state.timeLeft<=0){
+      clearInterval(state.timer);
+      explain.textContent = '⏳ Tempo esgotado. Você pode passar a vez ou ir para a próxima pergunta.';
+      blip('bad');
+    }
+  }, 1000);
+}
+function renderTimer(){
+  const m = Math.floor(state.timeLeft/60), s = state.timeLeft%60;
+  timerEl.textContent = `${pad(m)}:${pad(s)}`;
+  const pct = Math.max(0, Math.min(100, (state.timeLeft/state.timeTotal)*100));
+  $('bar').style.width = pct+'%';
+}
+
+/***********************
+ * TEMA POR CATEGORIA (com transição suave)
+ ***********************/
+function themeFor(cat){
+  document.body.classList.remove('theme-coringa','theme-desafio');
+  if(cat==='coringa'){
+    document.body.classList.add('theme-coringa');
+    playAmbient('coringa');
+  } else if(cat==='desafio'){
+    document.body.classList.add('theme-desafio');
+    playAmbient('desafio');
+  } else {
+    playAmbient('normal');
+  }
+}
+
+/***********************
+ * RENDER DE PERGUNTA
+ ***********************/
+function inferCat(q){
+  if(QUESTIONS.narrativa.includes(q)) return 'narrativa';
+  if(QUESTIONS.coringa.includes(q)) return 'coringa';
+  if(QUESTIONS.desafio.includes(q)) return 'desafio';
+  return 'narrativa';
+}
+
+function renderQuestion(){
+  const total = deck.length;
+  if(state.qIndex<0 || state.qIndex>=total){
+    // Fim do jogo → tela final com vencedor
+    stopAmbient();
+    blip('end');
+    
+      // Música final (só toca aqui, no encerramento)
+    bgAudio = new Audio("fim.mp3");
+    bgAudio.loop = false;   // não repete
+    bgAudio.volume = 0.7;
+    bgAudio.play().catch(()=>{});
+
+    qCat.textContent='—';
+    qPts.textContent='';
+    optionsDiv.innerHTML='';
+    explain.textContent='';
+    progressInfo.textContent=`Pergunta ${total}/${total}`;
+    qCat.textContent='—';
+    qPts.textContent='';
+    optionsDiv.innerHTML='';
+    explain.textContent='';
+    progressInfo.textContent=`Pergunta ${total}/${total}`;
+
+    if(state.teams.length){
+      // calcula vencedor
+      const maxPts = Math.max(...state.teams.map(t=>t.pts));
+      const winners = state.teams.filter(t=>t.pts===maxPts);
+      if(winners.length===1){
+        const w = winners[0];
+        qText.innerHTML = `🏆 Fim do jogo!<br><br>Equipe campeã: <strong>${w.emoji} ${w.name}</strong> com <strong>${w.pts}</strong> pontos.`;
+      } else {
+        const list = winners.map(w=>`${w.emoji} ${w.name} (${w.pts})`).join(' • ');
+        qText.innerHTML = `🤝 Fim do jogo!<br><br>Empate técnico entre: <strong>${list}</strong>.`;
+      }
+    } else {
+      qText.textContent = 'Fim do jogo!';
+    }
+    return;
+  }
+
+  const cur = deck[state.qIndex];
+  const cat = cur.cat || inferCat(cur);
+  themeFor(cat);
+
+  qCat.textContent = cat.toUpperCase();
+  qPts.textContent = `+${cur.pts||150} pts`;
+  qText.textContent = cur.q;
+  explain.textContent = '';
+  optionsDiv.innerHTML = '';
+
+  // opções
+  cur.opts.forEach((op, i)=>{
+    const b = document.createElement('button');
+    b.className='opt';
+    b.innerHTML = `<strong>${String.fromCharCode(65+i)}.</strong> ${op}`;
+    b.addEventListener('click', ()=> onAnswer(i));
+    optionsDiv.appendChild(b);
+  });
+
+  progressInfo.textContent = `Pergunta ${state.qIndex+1}/${total}`;
+  updateTurnInfo();
+  resetTimer();
+}
+
+/***********************
+ * RESPOSTA + PONTOS
+ ***********************/
+function onAnswer(idx){
+  const cur = deck[state.qIndex];
+  const cat = cur.cat || inferCat(cur);
+  const correct = (idx === cur.a);
+  const ptsBase = cur.pts || 150;
+  const team = state.teams[state.currentTeamIdx % state.teams.length];
+
+  // travar e sinalizar
+  [...optionsDiv.children].forEach((btn,i)=>{
+    btn.disabled = true;
+    if(i===cur.a) btn.classList.add('correct');
+    if(i===idx && !correct) btn.classList.add('wrong');
+  });
+
+  if(correct){
+    blip('ok');
+    team.pts += ptsBase;
+    team.correct = (team.correct||0)+1;
+    explain.textContent = '✅ Resposta correta!';
+  } else {
+    blip('bad');
+    team.wrong = (team.wrong||0)+1;
+    explain.textContent = `❌ Resposta incorreta. Correta: ${cur.opts[cur.a]}`;
+  }
+  updateScores();
+}
+
+/***********************
+ * FLUXO
+ ***********************/
+function startGame(){
+  if(state.teams.length===0){ openTeams(); return; }
+  if(AC.state==='suspended') AC.resume();
+  state.playing = true; state.qIndex = 0; state.currentTeamIdx = 0;
+  buildDeck();
+  blip('start');
+  renderQuestion();
+}
+
+function nextQuestion(){
+  clearInterval(state.timer);
+  state.qIndex++;
+  // rodízio de equipe
+  state.currentTeamIdx = (state.currentTeamIdx + 1) % Math.max(1, state.teams.length);
+  renderQuestion();
+}
+
+function passTurn(){
+  state.currentTeamIdx = (state.currentTeamIdx + 1) % Math.max(1, state.teams.length);
+  updateTurnInfo();
+}
+
+function setTeamManual(){
+  const i = Number(teamSelect.value||0);
+  state.currentTeamIdx = i;
+  updateTurnInfo();
+}
+
+/***********************
+ * EXPORT CSV
+ ***********************/
+function exportCSV(){
+  const rows = [['Equipe','Pontos','Acertos','Erros']];
+  state.teams.forEach(t=> rows.push([`${t.emoji} ${t.name}`, t.pts, t.correct||0, t.wrong||0]));
+  const csv = rows.map(r=> r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'}); const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='placar-nonao.csv'; a.click(); URL.revokeObjectURL(url);
+}
+
+/***********************
+ * WIRES
+ ***********************/
+startBtn.addEventListener('click', startGame);
+nextBtn.addEventListener('click', nextQuestion);
+passBtn.addEventListener('click', passTurn);
+editTeamsBtn.addEventListener('click', openTeams);
+exportBtn.addEventListener('click', exportCSV);
+
+setTeamBtn.addEventListener('click', setTeamManual);
+closeTeams.addEventListener('click', ()=> teamsModal.style.display='none');
+saveTeams.addEventListener('click', saveTeamsModal);
+
+</script>
+</body>
+</html>
+
